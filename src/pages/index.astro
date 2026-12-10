@@ -1,0 +1,36 @@
+
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import Navbar from "../components/layout/Navbar.astro";
+import Footer from "../components/layout/Footer.astro";
+
+import Hero from "../components/home/Hero.astro";
+import FeaturedProjects from "../components/home/FeaturedProjects.astro";
+import Categories from "../components/home/Categories.astro";
+import Stats from "../components/home/Stats.astro";
+import AboutPreview from "../components/home/AboutPreview.astro";
+import ContactSection from "../components/home/ContactSection.astro";
+
+import "../styles/home/hero.css";
+import "../styles/home/featured.css";
+import "../styles/home/categories.css";
+import "../styles/home/stats.css";
+import "../styles/home/about.css";
+import "../styles/home/contact.css";
+import "../styles/home/footer.css";
+---
+
+<MainLayout>
+  <Navbar />
+
+  <main>
+    <Hero />
+    <FeaturedProjects />
+    <Categories />
+    <Stats />
+    <AboutPreview />
+    <ContactSection />
+  </main>
+
+  <Footer />
+</MainLayout>

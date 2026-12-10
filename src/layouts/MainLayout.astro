@@ -1,0 +1,75 @@
+
+---
+import "../styles/global.css";
+
+import Intro from "../components/layout/Intro.astro";
+import Navbar from "../components/layout/Navbar.astro";
+import GlobalBackground from "../components/layout/GlobalBackground.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "SUPTRIX by Arsalan | 3D Artist & Designer",
+  description = "Exploring the extraordinary through 3D art, design, and digital experiences."
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#05070B" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+
+  <body>
+    <!-- GLOBAL ANIMATED BACKGROUND -->
+    <GlobalBackground />
+
+    <!-- WEBSITE INTERFACE -->
+    <div class="site-content">
+      <Navbar />
+        <slot />
+    </div>
+
+    <!-- INTRO ANIMATION -->
+    <Intro />
+  </body>
+</html>
+
+<style is:global>
+  html,
+  body {
+    min-height: 100%;
+    margin: 0;
+    background: #05070B;
+  }
+
+  body {
+    position: relative;
+    isolation: isolate;
+    overflow-x: hidden;
+  }
+
+  .global-background {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .site-content {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+  }
+
+  .intro-screen {
+    z-index: 99999;
+  }
+</style>

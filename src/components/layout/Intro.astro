@@ -1,0 +1,196 @@
+
+<div class="intro-screen" id="suptrix-intro">
+  <div class="glass-panel glass-left"></div>
+  <div class="glass-panel glass-right"></div>
+
+  <div class="glass-reflection"></div>
+
+  <div class="intro-content">
+    <div class="intro-symbol">✧</div>
+    <h1>SUPTRIX<span>.</span></h1>
+    <p>BY ARSALAN</p>
+    <div class="intro-line"></div>
+    <span class="intro-caption">DESIGNING BEYOND THE ORDINARY</span>
+  </div>
+</div>
+
+<script>
+  const intro = document.querySelector("#suptrix-intro");
+
+  const activateBackground = () => {
+    document.body.classList.add("background-active");
+  };
+
+  if (intro) {
+    const hasPlayed = sessionStorage.getItem("suptrix-intro-played");
+
+    if (hasPlayed) {
+      intro.remove();
+      activateBackground();
+    } else {
+      sessionStorage.setItem("suptrix-intro-played", "true");
+
+      window.setTimeout(() => {
+        intro.classList.add("leaving");
+      }, 2200);
+
+      window.setTimeout(() => {
+        intro.remove();
+        activateBackground();
+      }, 3300);
+    }
+  } else {
+    activateBackground();
+  }
+</script>
+
+<style>
+  .intro-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    isolation: isolate;
+    background: rgba(7, 20, 38, 0.18);
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+  }
+
+  .glass-panel {
+    position: absolute;
+    inset: -5%;
+    width: 110%;
+    height: 110%;
+    background: linear-gradient(
+        135deg,
+        rgba(0, 168, 120, 0.24),
+        rgba(4, 55, 43, 0.16) 45%,
+        rgba(0, 210, 145, 0.20)
+        );
+        border: 1px solid rgba(120, 230, 190, 0.22);
+        box-shadow:
+        inset 0 0 100px rgba(0, 168, 120, 0.14),
+        inset 0 0 30px rgba(255, 255, 255, 0.08);
+  }
+
+  .glass-left {
+    clip-path: polygon(0 0, 58% 0, 42% 100%, 0 100%);
+  }
+
+  .glass-right {
+    clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%);
+  }
+
+  .glass-reflection {
+    position: absolute;
+    inset: -50%;
+    background: linear-gradient(
+        115deg,
+        transparent 35%,
+        rgba(150, 255, 215, 0.13) 48%,
+        transparent 58%
+        );
+    transform: translateX(-30%);
+    animation: glass-shine 2.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .intro-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    color: #F4FAFF;
+    animation: intro-reveal 1.2s ease both;
+  }
+
+  .intro-symbol {
+        color: #00D69A;
+        text-shadow: 0 0 25px rgba(0, 210, 145, 0.65);
+        }
+
+        .intro-content h1 span {
+        color: #00D69A;
+        }
+
+        .intro-content p {
+        color: #A5E8CE;
+        }
+
+        .intro-line {
+        background: linear-gradient(
+            90deg,
+            transparent,
+            #00D69A,
+            #D6AE62,
+            transparent
+        );
+        }
+
+        .intro-caption {
+        color: rgba(210, 245, 230, 0.72);
+        }
+
+  .intro-screen.leaving .glass-left {
+    animation: glass-left-exit 1.1s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+  }
+
+  .intro-screen.leaving .glass-right {
+    animation: glass-right-exit 1.1s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+  }
+
+  .intro-screen.leaving .intro-content {
+    animation: content-exit 0.45s ease forwards;
+  }
+
+  .intro-screen.leaving .glass-reflection {
+    opacity: 0;
+  }
+
+  @keyframes intro-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(20px) scale(0.96);
+      filter: blur(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+  }
+
+  @keyframes line-expand {
+    to { width: 180px; }
+  }
+
+  @keyframes glass-shine {
+    0%, 100% { transform: translateX(-30%); }
+    50% { transform: translateX(30%); }
+  }
+
+  @keyframes content-exit {
+    to {
+      opacity: 0;
+      transform: scale(1.08);
+      filter: blur(12px);
+    }
+  }
+
+  @keyframes glass-left-exit {
+    to { transform: translateX(-110%); }
+  }
+
+  @keyframes glass-right-exit {
+    to { transform: translateX(110%); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glass-reflection,
+    .intro-content,
+    .intro-line {
+      animation: none;
+    }
+  }
+</style>

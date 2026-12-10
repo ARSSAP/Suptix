@@ -1,0 +1,604 @@
+
+---
+
+
+
+  
+
+const loopCount = 6;
+
+// Deterministic random values, so the arrangement stays stable on refresh
+const random = (n: number): number => {
+  const value = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return value - Math.floor(value);
+};
+
+// Give every loop its own width and amplitude
+const loops = Array.from({ length: loopCount }, (_, i) => ({
+  width: 0.75 + random(i + 1) * 1,
+  amplitude: 6 + random(i + 20) * 20,
+}));
+
+const totalWidth = loops.reduce((sum, loop) => sum + loop.width, 0);
+
+let accumulated = 0;
+
+const loopSegments = loops.map((loop) => {
+  const start = accumulated / totalWidth;
+  accumulated += loop.width;
+
+  return {
+    ...loop,
+    start,
+    end: accumulated / totalWidth,
+  };
+});
+
+
+
+const dustParticles = Array.from({ length: 90 }, (_, i) => ({
+  id: i,
+  x: random(i + 400) * 100,
+  y: random(i + 500) * 100,
+  size: 1 + random(i + 600) * 2,
+  opacity: 0.12 + random(i + 700) * 0.3,
+  duration: 18 + random(i + 800) * 25,
+  delay: -(random(i + 900) * 30),
+  drift: 10 + random(i + 1000) * 25,
+  color: random(i + 1100) > 0.5 ? "emerald" : "gold",
+}));
+
+  const crystals = Array.from({ length: 280 }, (_, i) => {
+  const progress = (i % 140) / 139;
+  const lane = Math.floor(i / 140);
+
+  const segment =
+    loopSegments.find(
+      (loop) => progress >= loop.start && progress <= loop.end
+    ) || loopSegments[loopCount - 1];
+
+  const localProgress =
+    (progress - segment.start) / (segment.end - segment.start);
+
+  // Each loop has its own spacing
+  const angle = localProgress * Math.PI * 4;
+
+  // Curved diagonal path: lower on the left, higher on the right
+  // Strong organic upward arc across the screen
+  const centerX = 5 + progress * 100;
+
+  const centerY =
+    100
+    - progress * 50
+    - Math.sin(progress * Math.PI) * 30
+    + Math.sin(progress * Math.PI * 10) * 6;
+
+  // Opposing strands create the intertwined effect
+  const weave = Math.sin(angle) * segment.amplitude;
+  const laneOffset = lane === 0 ? weave : -weave;
+
+  return {
+    id: i,
+    lane,
+    x: centerX,
+    y: centerY + laneOffset,
+    size: 3 + ((i * 7) % 5),
+
+    // Individual depth and brightness variation
+    depth: random(i + 100),
+    brightness: 0.8 + random(i + 200) * 0.7,
+    glow: 2 + random(i + 300) * 5,
+
+    sparkDelay: -((i * 7) % 30) / 10,
+    duration: lane === 0
+      ? 11 + ((i * 5) % 7)
+      : 17 + ((i * 7) % 9),
+    delay: -((i * (lane === 0 ? 3 : 5)) % 23),
+    rotation: (i * 47 + lane * 83) % 360,
+  };
+});
+
+---
+
+
+
+<div class="crystal-field" aria-hidden="true">
+
+  <!-- Background dust particles -->
+  <div class="dust-field">
+    {dustParticles.map((particle) => (
+      <span
+        class={`dust-particle dust-${particle.color}`}
+        style={`
+          left: ${particle.x}%;
+          top: ${particle.y}%;
+          width: ${particle.size}px;
+          height: ${particle.size}px;
+          --dust-opacity: ${particle.opacity};
+          --dust-duration: ${particle.duration}s;
+          --dust-delay: ${particle.delay}s;
+          --dust-drift: ${particle.drift}px;
+        `}
+      ></span>
+    ))}
+  </div>
+
+  <div class="mist-lane mist-lane-one"></div>
+  <div class="mist-lane mist-lane-two"></div>
+
+  <div class="energy-pulse energy-pulse-one"></div>
+  <div class="energy-pulse energy-pulse-two"></div>
+
+  {crystals.map((crystal) => (
+    <div
+      class={`crystal crystal-lane-${crystal.lane}`}
+      style={`
+        left: ${crystal.x}%;
+        top: ${crystal.y}%;
+        width: ${crystal.size}px;
+        height: ${crystal.size * 1.5}px;
+        animation-duration: ${crystal.duration}s;
+        animation-delay: ${crystal.delay}s;
+        --rotation: ${crystal.rotation}deg;
+        --spark-delay: ${crystal.sparkDelay}s;
+        --depth: ${crystal.depth};
+        --brightness: ${crystal.brightness};
+        --glow: ${crystal.glow}px;
+      `}
+    >
+      <span class="crystal-spark"></span>
+    </div>
+  ))}
+</div>
+
+
+
+<style>
+
+  .crystal-lane-0 {
+  filter: drop-shadow(0 0 4px rgba(0, 168, 120, 0.8));
+}
+
+.crystal-lane-1 {
+  filter: drop-shadow(0 0 5px rgba(214, 174, 98, 0.65));
+}
+.crystal.cursor-near {
+  filter:
+    drop-shadow(0 0 7px rgba(0, 168, 120, 0.95))
+    brightness(1.5);
+}
+.crystal-field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+  
+  /* Floating atmospheric dust */
+.dust-field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dust-particle {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  opacity: var(--dust-opacity);
+  animation: dust-float var(--dust-duration) ease-in-out infinite;
+  animation-delay: var(--dust-delay);
+  will-change: transform, opacity;
+}
+
+.dust-emerald {
+  background: #00A878;
+  box-shadow: 0 0 5px rgba(0, 168, 120, 0.55);
+}
+
+.dust-gold {
+  background: #D6AE62;
+  box-shadow: 0 0 5px rgba(214, 174, 98, 0.45);
+}
+
+@keyframes dust-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    opacity: var(--dust-opacity);
+  }
+
+  50% {
+    transform: translate3d(
+      var(--dust-drift),
+      -18px,
+      0
+    );
+    opacity: calc(var(--dust-opacity) * 1.5);
+  }
+}
+  
+.crystal {
+  translate: var(--pull-x, 0px) var(--pull-y, 0px);
+  transition: translate 150ms ease-out;
+  will-change: translate;
+
+  position: absolute;
+
+  opacity: calc(0.4 + var(--depth) * 0.5);
+
+  background: linear-gradient(
+    145deg,
+    rgba(235, 255, 248, 0.95),
+    rgba(0, 168, 120, 0.65),
+    rgba(0, 65, 49, 0.2)
+  );
+
+  clip-path: polygon(
+    50% 0%,
+    100% 35%,
+    75% 100%,
+    25% 100%,
+    0% 35%
+  );
+
+  filter:
+    brightness(var(--brightness))
+    drop-shadow(
+      0 0 var(--glow)
+      rgba(0, 168, 120, 0.65)
+    );
+
+  animation: crystal-flow linear infinite;
+}
+
+
+/* ADD SPARKLE CSS HERE */
+
+.crystal-spark {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: white;
+  box-shadow:
+    0 0 4px 2px rgba(210, 255, 239, 0.65),
+    0 0 9px 3px rgba(0, 168, 120, 0.45);
+  opacity: 0;
+  animation: crystal-glint 3s ease-in-out infinite;
+  animation-delay: var(--spark-delay, 0s);
+}
+
+@keyframes crystal-glint {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+}
+@keyframes crystal-flow {
+  0% {
+    transform: translate(-5vw, 3vh) rotate(var(--rotation));
+  }
+
+  50% {
+    transform: translate(0, 0)
+      rotate(calc(var(--rotation) + 35deg));
+  }
+
+  100% {
+    transform: translate(5vw, -3vh)
+      rotate(calc(var(--rotation) + 70deg));
+  }
+}
+
+  @media (prefers-reduced-motion: reduce) {
+    .crystal {
+      animation: none;
+      opacity: 0.25;
+    }
+  }
+
+
+
+.mist-lane {
+  position: absolute;
+  width: 150%;
+  height: 190px;
+  left: -25%;
+  top: 50%;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(38px);
+  opacity: 0.28;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 168, 120, 0.12),
+    rgba(0, 168, 120, 0.5),
+    rgba(0, 168, 120, 0.16),
+    transparent
+  );
+  animation: mist-flow 18s linear infinite;
+  transition:
+  opacity 350ms ease,
+  filter 350ms ease;
+}
+
+.mist-lane-one {
+  top: 28%;
+  left: -25%;
+  width: 150%;
+  height: 190px;
+  transform: rotate(-28deg);
+  opacity: 0.42;
+}
+
+.mist-lane-two {
+  top: 72%;
+  left: -25%;
+  width: 150%;
+  height: 190px;
+  transform: rotate(-28deg);
+  animation-delay: -9s;
+  opacity: 0.52;
+}
+
+/* Travelling energy pulses */
+
+.energy-pulse {
+  position: absolute;
+  width: 320px;
+  height: 36px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  filter: blur(12px);
+  animation: energy-travel 12s linear infinite;
+}
+
+.energy-pulse-one {
+  top: 28%;
+  left: -20%;
+  transform: rotate(-28deg);
+
+  background: radial-gradient(
+    ellipse,
+    rgba(0, 168, 120, 0.42) 0%,
+    rgba(0, 168, 120, 0.2) 35%,
+    transparent 75%
+  );
+
+  box-shadow: 0 0 35px rgba(0, 168, 120, 0.3);
+}
+
+.energy-pulse-two {
+  top: 72%;
+  left: -20%;
+  transform: rotate(-28deg);
+  animation-delay: -6s;
+
+  background: radial-gradient(
+    ellipse,
+    rgba(214, 174, 98, 0.4) 0%,
+    rgba(214, 174, 98, 0.18) 35%,
+    transparent 75%
+  );
+
+  box-shadow: 0 0 35px rgba(214, 174, 98, 0.25);
+}
+
+@keyframes energy-travel {
+  0% {
+    left: -20%;
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 0.8;
+  }
+
+  80% {
+    opacity: 0.8;
+  }
+
+  100% {
+    left: 110%;
+    opacity: 0;
+  }
+}
+
+
+/* Cursor-reactive mist */
+.mist-lane.cursor-mist-active {
+  opacity: 0.75;
+  filter: blur(48px) brightness(1.5);
+}
+
+
+@keyframes mist-flow {
+  0% {
+    translate: 5% 0;
+  }
+
+  50% {
+    translate: 5% 0;
+  }
+
+  100% {
+    translate: 5% 0;
+  }
+}
+
+.crystal.pulse-hit {
+  filter:
+    brightness(1.4)
+    drop-shadow(0 0 7px rgba(235, 255, 248, 0.75));
+  transition: filter 250ms ease;
+}
+
+</style>
+
+
+
+
+<script>
+  const field = document.querySelector(".crystal-field");
+
+  if (field) {
+    const crystals = Array.from(
+      field.querySelectorAll<HTMLElement>(".crystal")
+    );
+
+    const mistLanes = Array.from(
+      field.querySelectorAll<HTMLElement>(".mist-lane")
+    );
+
+    const energyPulses = Array.from(
+      field.querySelectorAll<HTMLElement>(".energy-pulse")
+    );
+
+    const attractionRadius = 220;
+    const attractionStrength = 32;
+    const mistRadius = 450;
+
+    let pointerX = 0;
+    let pointerY = 0;
+    let animationFrame = 0;
+
+    function resetCrystals() {
+      crystals.forEach((crystal) => {
+        crystal.style.setProperty("--pull-x", "0px");
+        crystal.style.setProperty("--pull-y", "0px");
+        crystal.classList.remove("cursor-near");
+      });
+
+      mistLanes.forEach((mist) => {
+        mist.classList.remove("cursor-mist-active");
+      });
+    }
+
+    function updateEffects() {
+      // Crystal attraction
+      crystals.forEach((crystal) => {
+        const rect = crystal.getBoundingClientRect();
+
+        const dx = pointerX - (rect.left + rect.width / 2);
+        const dy = pointerY - (rect.top + rect.height / 2);
+
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance < attractionRadius) {
+          const strength =
+            (1 - distance / attractionRadius) *
+            attractionStrength;
+
+          const safeDistance = Math.max(distance, 1);
+
+          crystal.style.setProperty(
+            "--pull-x",
+            `${(dx / safeDistance) * strength}px`
+          );
+
+          crystal.style.setProperty(
+            "--pull-y",
+            `${(dy / safeDistance) * strength}px`
+          );
+
+          crystal.classList.add("cursor-near");
+        } else {
+          crystal.style.setProperty("--pull-x", "0px");
+          crystal.style.setProperty("--pull-y", "0px");
+          crystal.classList.remove("cursor-near");
+        }
+      });
+
+      // Mist reaction
+      mistLanes.forEach((mist) => {
+        const rect = mist.getBoundingClientRect();
+
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+
+        const distance = Math.hypot(
+          pointerX - centerX,
+          pointerY - centerY
+        );
+
+        mist.classList.toggle(
+          "cursor-mist-active",
+          distance < mistRadius
+        );
+      });
+
+      animationFrame = 0;
+    }
+
+    window.addEventListener("pointermove", (event) => {
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+
+      if (!animationFrame) {
+        animationFrame = requestAnimationFrame(updateEffects);
+      }
+    });
+
+    window.addEventListener("pointerout", (event) => {
+      if (!event.relatedTarget) {
+        resetCrystals();
+      }
+    });
+
+    // Energy pulse interaction
+    function updatePulseEffects() {
+      const pulsePositions = energyPulses.map((pulse) => {
+        const rect = pulse.getBoundingClientRect();
+
+        return {
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+        };
+      });
+
+      crystals.forEach((crystal) => {
+        const rect = crystal.getBoundingClientRect();
+
+        const crystalX = rect.left + rect.width / 2;
+        const crystalY = rect.top + rect.height / 2;
+
+        const pulseNearby = pulsePositions.some((pulse) => {
+          const dx = crystalX - pulse.x;
+          const dy = crystalY - pulse.y;
+
+          const angle = -28 * Math.PI / 180;
+
+          const along =
+            dx * Math.cos(angle) +
+            dy * Math.sin(angle);
+
+          const across =
+            -dx * Math.sin(angle) +
+            dy * Math.cos(angle);
+
+          return Math.abs(along) < 120 &&
+                 Math.abs(across) < 18;
+        });
+
+        crystal.classList.toggle("pulse-hit", pulseNearby);
+      });
+
+      requestAnimationFrame(updatePulseEffects);
+    }
+
+    if (energyPulses.length > 0) {
+      requestAnimationFrame(updatePulseEffects);
+    }
+  }
+</script>

@@ -1,0 +1,136 @@
+
+/* ================================
+   FOOTER
+================================ */
+
+.site-footer {
+  padding: 65px 8% 25px;
+  background: #05070B;
+  border-top: 1px solid rgba(214, 174, 98, 0.2);
+}
+
+.footer-main {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 50px;
+  align-items: center;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-bottom: 55px;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: fit-content;
+  text-decoration: none;
+}
+
+.footer-brand img {
+  width: 58px;
+  height: 58px;
+  padding: 5px;
+  object-fit: contain;
+  background: #FFFFFF;
+  border: 1px solid #D6AE62;
+  border-radius: 50%;
+}
+
+.footer-brand > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.footer-brand-name {
+  color: #F4F6FA;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.footer-brand-name span {
+  color: #00A878;
+}
+
+.footer-brand-by {
+  color: #D6AE62;
+  font-size: 0.58rem;
+  letter-spacing: 0.25em;
+}
+
+.footer-description {
+  max-width: 330px;
+  color: rgba(244, 246, 250, 0.55);
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+
+.footer-socials {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 15px;
+}
+
+.footer-socials a {
+  color: rgba(244, 246, 250, 0.7);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.footer-socials a:hover {
+  color: #00A878;
+}
+
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-top: 25px;
+  border-top: 1px solid rgba(244, 246, 250, 0.1);
+}
+
+.footer-bottom span,
+.footer-bottom a {
+  color: rgba(244, 246, 250, 0.4);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+}
+
+.footer-bottom a:hover {
+  color: #00A878;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .footer-main {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .footer-socials {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .footer-main {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+}

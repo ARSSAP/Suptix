@@ -1,0 +1,295 @@
+
+<header class="navbar">
+  <a href="/" class="brand" aria-label="SUPTRIX home">
+    <img
+      src="/images/mark.png"
+      alt="SUPTRIX dragon emblem"
+      class="brand-logo"
+    />
+    <span class="brand-text">
+      <span class="brand-name">SUPTRIX<span class="brand-dot">.</span></span>
+      <span class="brand-by">by Arsalan</span>
+    </span>
+  </a>
+
+  <nav class="nav-links" id="main-navigation" aria-label="Main navigation">
+    <a href="/#showcase">Showcase</a>
+    <a href="/#about">About</a>
+    <a href="/#contact" class="contact-link">
+      Contact <span>↗</span>
+    </a>
+  </nav>
+
+  <button
+    class="menu-toggle"
+    aria-label="Open navigation menu"
+    aria-expanded="false"
+    aria-controls="main-navigation"
+  >
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+</header>
+
+<script>
+  const navbar = document.querySelector(".navbar");
+  const menuToggle = document.querySelector(".menu-toggle");
+  const navLinks = document.querySelector(".nav-links");
+
+  if (navbar && menuToggle && navLinks) {
+    const updateNavbar = () => {
+      navbar.classList.toggle("scrolled", window.scrollY > 40);
+    };
+
+    const closeMenu = () => {
+      navbar.classList.remove("menu-open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "Open navigation menu");
+    };
+
+    window.addEventListener("scroll", updateNavbar, { passive: true });
+    updateNavbar();
+
+    menuToggle.addEventListener("click", () => {
+      const isOpen = navbar.classList.toggle("menu-open");
+
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      menuToggle.setAttribute(
+        "aria-label",
+        isOpen ? "Close navigation menu" : "Open navigation menu"
+      );
+    });
+
+    navLinks.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", closeMenu);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMenu();
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 768) closeMenu();
+    });
+  }
+</script>
+
+<style>
+  .navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 14px 5%;
+    background: rgba(5, 7, 11, 0.01);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+
+    border-bottom: 1px solid rgba(214, 174, 98, 0.15);
+
+    transition:
+      background 0.3s ease,
+      border-color 0.3s ease,
+      padding 0.3s ease;
+  }
+
+  .navbar.scrolled {
+    background: rgba(5, 7, 11, 0.01);
+    border-bottom-color: rgba(214, 174, 98, 0.35);
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+
+  .brand-logo {
+    width: 58px;
+    height: 58px;
+    padding: 5px;
+    object-fit: contain;
+    background: #FFFFFF;
+    border-radius: 50%;
+    border: 1px solid var(--gold);
+    box-shadow: 0 0 18px rgba(214, 174, 98, 0.15);
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .brand-name {
+    font-family: var(--font-heading);
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.06em;
+  }
+
+  .brand-dot {
+    color: var(--emerald);
+  }
+
+  .brand-by {
+    color: var(--gold);
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: clamp(25px, 4vw, 55px);
+  }
+
+  .nav-links a {
+    color: var(--text-muted);
+    font-family: var(--font-heading);
+    font-size: 0.82rem;
+    transition: color 0.3s ease;
+  }
+
+  .nav-links a:hover {
+    color: var(--emerald);
+  }
+
+  .nav-links .contact-link {
+    color: var(--white);
+    border: 1px solid rgba(0, 168, 120, 0.5);
+    padding: 12px 20px;
+  }
+
+  .contact-link span {
+    color: var(--gold);
+    margin-left: 8px;
+  }
+
+  /* Mobile menu button */
+
+  .menu-toggle {
+    display: none;
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+    background: transparent;
+    border: 1px solid rgba(214, 174, 98, 0.3);
+    cursor: pointer;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .menu-toggle span {
+    display: block;
+    width: 21px;
+    height: 2px;
+    background: var(--emerald);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  /* Mobile layout */
+
+  @media (max-width: 768px) {
+    .navbar {
+      padding: 12px 5%;
+    }
+
+    .brand {
+      gap: 8px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+    }
+
+    .brand-name {
+      font-size: 1.2rem;
+    }
+
+    .brand-by {
+      font-size: 0.52rem;
+    }
+
+    .menu-toggle {
+      display: flex;
+      position: relative;
+      z-index: 1002;
+    }
+
+    .nav-links {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+
+      padding: 0 6%;
+      background: rgba(5, 7, 11, 0.97);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+
+      border-bottom: 1px solid rgba(214, 174, 98, 0.3);
+
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-12px);
+      pointer-events: none;
+
+      transition:
+        opacity 0.3s ease,
+        transform 0.3s ease,
+        visibility 0.3s ease;
+    }
+
+    .nav-links a {
+      padding: 19px 4px;
+      font-size: 0.9rem;
+      border-bottom: 1px solid rgba(214, 174, 98, 0.1);
+    }
+
+    .nav-links .contact-link {
+      margin: 12px 0 18px;
+      padding: 13px 16px;
+      text-align: center;
+    }
+
+    .navbar.menu-open .nav-links {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    /* Hamburger transforms into X */
+
+    .navbar.menu-open .menu-toggle span:nth-child(1) {
+      transform: translateY(8px) rotate(45deg);
+    }
+
+    .navbar.menu-open .menu-toggle span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .navbar.menu-open .menu-toggle span:nth-child(3) {
+      transform: translateY(-8px) rotate(-45deg);
+    }
+  }
+</style>
