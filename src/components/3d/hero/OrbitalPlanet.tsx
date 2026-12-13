@@ -8,12 +8,12 @@ import {
 } from "react";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, OrbitControls, useGLTF } from "@react-three/drei";
+import { useGLTF } from "@react-three/drei";
 
 import * as THREE from "three";
 
 /* ========================================
-   DEFAULT PROCEDURAL PLANET
+   OPTIMIZED PROCEDURAL PLANET
 ======================================== */
 
 function ProceduralPlanet() {
@@ -24,7 +24,6 @@ function ProceduralPlanet() {
   useFrame((state, delta) => {
     if (planetRef.current) {
       planetRef.current.rotation.y += delta * 0.12;
-
       planetRef.current.position.y =
         Math.sin(state.clock.elapsedTime * 0.7) * 0.045;
     }
@@ -43,96 +42,80 @@ function ProceduralPlanet() {
       {/* Planet */}
       <group ref={planetRef}>
         <mesh>
-          <sphereGeometry args={[1, 96, 96]} />
-
+          <sphereGeometry args={[1, 48, 48]} />
           <meshStandardMaterial
             color="#006B50"
-            metalness={0.65}
-            roughness={0.32}
+            metalness={0.55}
+            roughness={0.4}
             emissive="#003D2D"
-            emissiveIntensity={0.18}
+            emissiveIntensity={0.12}
           />
         </mesh>
 
-        {/* Subtle atmospheric glow */}
+        {/* Atmosphere */}
         <mesh scale={1.035}>
-          <sphereGeometry args={[1, 64, 64]} />
-
+          <sphereGeometry args={[1, 32, 32]} />
           <meshBasicMaterial
             color="#00A878"
             transparent
-            opacity={0.055}
+            opacity={0.045}
             side={THREE.BackSide}
+            depthWrite={false}
           />
         </mesh>
       </group>
 
-      {/* First gold orbital ring */}
+      {/* First gold ring */}
       <group
         ref={ringOneRef}
         rotation={[1.12, 0, -0.28]}
         scale={[1.35, 1, 1]}
       >
         <mesh>
-          <torusGeometry args={[1.42, 0.018, 16, 180]} />
-
+          <torusGeometry args={[1.42, 0.018, 8, 96]} />
           <meshStandardMaterial
             color="#D6AE62"
-            metalness={0.95}
-            roughness={0.2}
-            emissive="#8B632B"
-            emissiveIntensity={0.12}
+            metalness={0.8}
+            roughness={0.3}
           />
         </mesh>
 
-        {/* Moving orbital particles */}
         <mesh position={[1.42, 0, 0]}>
-          <sphereGeometry args={[0.045, 20, 20]} />
+          <sphereGeometry args={[0.045, 12, 12]} />
           <meshStandardMaterial
             color="#FFF0C5"
-            metalness={0.9}
-            roughness={0.15}
             emissive="#D6AE62"
-            emissiveIntensity={0.5}
+            emissiveIntensity={0.35}
           />
         </mesh>
 
         <mesh position={[-1.42, 0, 0]}>
-          <sphereGeometry args={[0.025, 16, 16]} />
-          <meshStandardMaterial
-            color="#D6AE62"
-            metalness={0.9}
-            roughness={0.2}
-          />
+          <sphereGeometry args={[0.025, 10, 10]} />
+          <meshStandardMaterial color="#D6AE62" />
         </mesh>
       </group>
 
-      {/* Second gold orbital ring */}
+      {/* Second gold ring */}
       <group
         ref={ringTwoRef}
         rotation={[0.82, 0.35, 0.55]}
         scale={[1.15, 1, 1]}
       >
         <mesh>
-          <torusGeometry args={[1.62, 0.012, 16, 180]} />
-
+          <torusGeometry args={[1.62, 0.012, 8, 96]} />
           <meshStandardMaterial
             color="#B88B45"
-            metalness={0.95}
-            roughness={0.24}
+            metalness={0.8}
+            roughness={0.3}
           />
         </mesh>
 
-        {/* Moving orbital particle */}
         <mesh position={[1.62, 0, 0]}>
-          <sphereGeometry args={[0.035, 20, 20]} />
-
+          <sphereGeometry args={[0.035, 12, 12]} />
           <meshStandardMaterial
             color="#FFF0C5"
-            metalness={0.95}
-            roughness={0.15}
             emissive="#D6AE62"
-            emissiveIntensity={0.4}
+            emissiveIntensity={0.3}
           />
         </mesh>
       </group>
@@ -141,11 +124,11 @@ function ProceduralPlanet() {
 }
 
 /* ========================================
-   GLB MODEL LOADER
+   GLB MODEL
 ======================================== */
 
 function GLBPlanet() {
-  const { scene } = useGLTF("/models/hero-planet.glb");
+  const { scene } = useGLTF("/models/hero-model.glb");
 
   const model = useMemo(() => scene.clone(true), [scene]);
 
@@ -162,17 +145,13 @@ function GLBPlanet() {
 
   return (
     <group ref={modelRef}>
-      <primitive
-        object={model}
-        scale={1}
-        position={[0, 0, 0]}
-      />
+      <primitive object={model} scale={1} />
     </group>
   );
 }
 
 /* ========================================
-   GLB ERROR HANDLING
+   ERROR BOUNDARY
 ======================================== */
 
 interface ErrorBoundaryProps {
@@ -193,14 +172,12 @@ class ModelErrorBoundary extends Component<
   };
 
   static getDerivedStateFromError(): ErrorBoundaryState {
-    return {
-      hasError: true,
-    };
+    return { hasError: true };
   }
 
   componentDidCatch(error: Error) {
     console.warn(
-      "Hero GLB could not load. Using the default planet.",
+      "Hero GLB could not load. Using procedural planet.",
       error
     );
   }
@@ -215,7 +192,7 @@ class ModelErrorBoundary extends Component<
 }
 
 /* ========================================
-   MAIN ORBITAL PLANET VIEWER
+   MAIN VIEWER
 ======================================== */
 
 export default function OrbitalPlanet() {
@@ -226,44 +203,25 @@ export default function OrbitalPlanet() {
           position: [0, 2.2, 6.5],
           fov: 38,
         }}
-        dpr={[1, 1.75]}
+        dpr={[1, 1.25]}
         gl={{
-          antialias: true,
+          antialias: false,
           alpha: true,
+          powerPreference: "high-performance",
         }}
       >
-        <ambientLight intensity={0.65} />
+        <ambientLight intensity={0.8} />
 
         <directionalLight
           position={[4, 5, 5]}
-          intensity={2.2}
-        />
-
-        <pointLight
-          position={[-4, 2, -3]}
-          color="#00A878"
-          intensity={18}
-        />
-
-        <pointLight
-          position={[3, -2, 3]}
-          color="#D6AE62"
-          intensity={8}
+          intensity={1.8}
         />
 
         <Suspense fallback={<ProceduralPlanet />}>
           <ModelErrorBoundary fallback={<ProceduralPlanet />}>
             <GLBPlanet />
           </ModelErrorBoundary>
-
-          <Environment preset="studio" />
         </Suspense>
-
-        <OrbitControls
-          enablePan={false}
-          enableZoom={false}
-          enableRotate={false}
-        />
       </Canvas>
     </div>
   );

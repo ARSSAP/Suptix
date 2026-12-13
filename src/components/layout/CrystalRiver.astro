@@ -190,7 +190,6 @@ const dustParticles = Array.from({ length: 90 }, (_, i) => ({
   opacity: var(--dust-opacity);
   animation: dust-float var(--dust-duration) ease-in-out infinite;
   animation-delay: var(--dust-delay);
-  will-change: transform, opacity;
 }
 
 .dust-emerald {
@@ -206,23 +205,20 @@ const dustParticles = Array.from({ length: 90 }, (_, i) => ({
 @keyframes dust-float {
   0%, 100% {
     transform: translate3d(0, 0, 0);
-    opacity: var(--dust-opacity);
   }
 
   50% {
     transform: translate3d(
       var(--dust-drift),
-      -18px,
+      -14px,
       0
     );
-    opacity: calc(var(--dust-opacity) * 1.5);
   }
 }
   
 .crystal {
   translate: var(--pull-x, 0px) var(--pull-y, 0px);
-  transition: translate 150ms ease-out;
-  will-change: translate;
+  transition: translate 200ms ease-out;
 
   position: absolute;
 
@@ -243,12 +239,10 @@ const dustParticles = Array.from({ length: 90 }, (_, i) => ({
     0% 35%
   );
 
-  filter:
-    brightness(var(--brightness))
-    drop-shadow(
-      0 0 var(--glow)
-      rgba(0, 168, 120, 0.65)
-    );
+  filter: drop-shadow(
+    0 0 var(--glow)
+    rgba(0, 168, 120, 0.45)
+  );
 
   animation: crystal-flow linear infinite;
 }
@@ -285,26 +279,80 @@ const dustParticles = Array.from({ length: 90 }, (_, i) => ({
 }
 @keyframes crystal-flow {
   0% {
-    transform: translate(-5vw, 3vh) rotate(var(--rotation));
+    transform: translate3d(-2vw, 1vh, 0)
+      rotate(var(--rotation));
   }
 
   50% {
-    transform: translate(0, 0)
-      rotate(calc(var(--rotation) + 35deg));
+    transform: translate3d(0, 0, 0)
+      rotate(calc(var(--rotation) + 15deg));
   }
 
   100% {
-    transform: translate(5vw, -3vh)
-      rotate(calc(var(--rotation) + 70deg));
+    transform: translate3d(2vw, -1vh, 0)
+      rotate(calc(var(--rotation) + 30deg));
   }
 }
-
   @media (prefers-reduced-motion: reduce) {
     .crystal {
       animation: none;
       opacity: 0.25;
     }
   }
+
+
+    /* ========================================
+      MOBILE PERFORMANCE OPTIMIZATION
+    ======================================== */
+
+      /* ========================================
+      MOBILE PERFORMANCE OPTIMIZATION
+    ======================================== */
+
+      @media (max-width: 768px) {
+
+        /* Show only 80 crystals */
+        .crystal:nth-of-type(n+86) {
+          display: none;
+        }
+
+        /* Optimize crystal animation */
+        .crystal {
+          animation-duration: 12s;
+          transition: none;
+          filter: none;
+          will-change: auto;
+        }
+
+        /* Show only 30 dust particles */
+        .dust-particle:nth-child(n+31) {
+          display: none;
+        }
+
+        .dust-particle {
+          animation-duration: 12s;
+          will-change: auto;
+        }
+
+        /* Remove travelling glow effects */
+        .energy-pulse {
+          display: none;
+          animation: none;
+        }
+
+        /* Reduce mist rendering workload */
+        .mist-lane {
+          filter: blur(18px);
+          opacity: 0.2;
+          animation: none;
+        }
+
+        /* Remove individual sparkle animations */
+        .crystal-spark {
+          display: none;
+          animation: none;
+        }
+      }
 
 
 
@@ -316,8 +364,10 @@ const dustParticles = Array.from({ length: 90 }, (_, i) => ({
   top: 50%;
   border-radius: 50%;
   pointer-events: none;
+
   filter: blur(38px);
   opacity: 0.28;
+
   background: linear-gradient(
     90deg,
     transparent,
@@ -326,10 +376,9 @@ const dustParticles = Array.from({ length: 90 }, (_, i) => ({
     rgba(0, 168, 120, 0.16),
     transparent
   );
+
   animation: mist-flow 18s linear infinite;
-  transition:
-  opacity 350ms ease,
-  filter 350ms ease;
+  transition: opacity 350ms ease;
 }
 
 .mist-lane-one {
@@ -449,6 +498,7 @@ const dustParticles = Array.from({ length: 90 }, (_, i) => ({
 
 
 
+
 <script>
   const field = document.querySelector(".crystal-field");
 
@@ -469,9 +519,14 @@ const dustParticles = Array.from({ length: 90 }, (_, i) => ({
     const attractionStrength = 32;
     const mistRadius = 450;
 
+    const supportsHover = window.matchMedia(
+      "(hover: hover) and (pointer: fine)"
+    ).matches;
+
     let pointerX = 0;
     let pointerY = 0;
     let animationFrame = 0;
+    let pulseFrame = 0;
 
     function resetCrystals() {
       crystals.forEach((crystal) => {
@@ -493,7 +548,7 @@ const dustParticles = Array.from({ length: 90 }, (_, i) => ({
         const dx = pointerX - (rect.left + rect.width / 2);
         const dy = pointerY - (rect.top + rect.height / 2);
 
-        const distance = Math.sqrt(dx * dx + dy * dy);
+        const distance = Math.hypot(dx, dy);
 
         if (distance < attractionRadius) {
           const strength =
@@ -541,20 +596,23 @@ const dustParticles = Array.from({ length: 90 }, (_, i) => ({
       animationFrame = 0;
     }
 
-    window.addEventListener("pointermove", (event) => {
-      pointerX = event.clientX;
-      pointerY = event.clientY;
+    // Desktop cursor interactions only
+    if (supportsHover) {
+      window.addEventListener("pointermove", (event) => {
+        pointerX = event.clientX;
+        pointerY = event.clientY;
 
-      if (!animationFrame) {
-        animationFrame = requestAnimationFrame(updateEffects);
-      }
-    });
+        if (!animationFrame) {
+          animationFrame = requestAnimationFrame(updateEffects);
+        }
+      });
 
-    window.addEventListener("pointerout", (event) => {
-      if (!event.relatedTarget) {
-        resetCrystals();
-      }
-    });
+      window.addEventListener("pointerout", (event) => {
+        if (!event.relatedTarget) {
+          resetCrystals();
+        }
+      });
+    }
 
     // Energy pulse interaction
     function updatePulseEffects() {
@@ -587,18 +645,21 @@ const dustParticles = Array.from({ length: 90 }, (_, i) => ({
             -dx * Math.sin(angle) +
             dy * Math.cos(angle);
 
-          return Math.abs(along) < 120 &&
-                 Math.abs(across) < 18;
+          return (
+            Math.abs(along) < 120 &&
+            Math.abs(across) < 18
+          );
         });
 
         crystal.classList.toggle("pulse-hit", pulseNearby);
       });
 
-      requestAnimationFrame(updatePulseEffects);
+      pulseFrame = requestAnimationFrame(updatePulseEffects);
     }
 
-    if (energyPulses.length > 0) {
-      requestAnimationFrame(updatePulseEffects);
+    // Desktop energy pulses only
+    if (energyPulses.length > 0 && supportsHover) {
+      pulseFrame = requestAnimationFrame(updatePulseEffects);
     }
   }
 </script>
